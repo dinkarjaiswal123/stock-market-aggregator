@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/news-aggregator",
+      "schedule": "0 3:30 * * *"
+    }
+  ]
+}
