@@ -109,19 +109,23 @@ export class MarketDataClient {
 
       // Determine trend
       const price = quote.currentPrice;
+      const ma20Val = ma20 || 0;
+      const ma50Val = ma50 || 0;
+      const ma200Val = ma200 || 0;
+
       const trend =
-        price > ma20 && price > ma50 && price > ma200
+        price > ma20Val && price > ma50Val && price > ma200Val
           ? 'bullish'
-          : price < ma20 && price < ma50 && price < ma200
+          : price < ma20Val && price < ma50Val && price < ma200Val
             ? 'bearish'
             : 'neutral';
 
       return {
         symbol,
         price,
-        ma20: ma20 || 0,
-        ma50: ma50 || 0,
-        ma200: ma200 || 0,
+        ma20: ma20Val,
+        ma50: ma50Val,
+        ma200: ma200Val,
         rsi: rsi || 50,
         trend,
         timestamp: new Date(),

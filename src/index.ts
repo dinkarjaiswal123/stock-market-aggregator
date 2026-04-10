@@ -6,7 +6,7 @@ import { MarketDataClient } from './market/marketDataClient.js';
 import { OptionsDataScraper } from './market/optionsDataScraper.js';
 import { FIIActivityFetcher } from './fii/fiiActivityFetcher.js';
 import { SentimentAnalyzer } from './analysis/sentimentAnalyzer.js';
-import { GoogleSheetsClient } from './sheets/googleSheetsClient.js';
+import { GitHubReportWriter } from './sheets/githubReportWriter.js';
 import { logger } from './utils/logger.js';
 import { DailySummary, ProcessedArticle } from './types.js';
 import { formatDateForSheet } from './utils/dateUtils.js';
@@ -24,7 +24,7 @@ async function main() {
     const optionsDataScraper = new OptionsDataScraper();
     const fiiActivityFetcher = new FIIActivityFetcher();
     const sentimentAnalyzer = new SentimentAnalyzer();
-    const sheetsClient = new GoogleSheetsClient();
+    const reportWriter = new GitHubReportWriter();
 
     logger.info('Step 1: Collecting news...');
     const [indianNews, usNews, scrapedNews] = await Promise.all([
@@ -89,16 +89,17 @@ async function main() {
       overallSentiment,
     };
 
-    logger.info('Step 8: Creating Google Sheet...');
-    const sheetUrl = await sheetsClient.createDailyReport(dailySummary);
+    logger.info('Step 8: Creating GitHub markdown report...');
+    const reportPath = await reportWriter.createDailyReport(dailySummary);
 
     const elapsed = (Date.now() - startTime) / 1000;
-    logger.info(`✓ Successfully generated report: ${sheetUrl}`);
+    logger.info(`✓ Successfully generated report: ${reportPath}`);
     logger.info(`Total execution time: ${elapsed.toFixed(2)}s`);
+    logger.info('Report saved to GitHub. View it in the reports/ directory');
 
     return {
       success: true,
-      sheetUrl,
+      reportPath,
       articlesCount: sentimentArticles.length,
       executionTime: elapsed,
     };
